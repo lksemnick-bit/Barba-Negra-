@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Barbearia Barba Negra</title>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Barbearia Barba Negra</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Barba Negra"><meta name="theme-color" content="#0e0e10">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Oswald:wght@600&display=swap" rel="stylesheet">
 <style>*{box-sizing:border-box}body{margin:0;background:#0e0e10;color:#fff;font:15px Inter,system-ui,sans-serif;color-scheme:dark}main{max-width:430px;margin:auto;padding:24px 20px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}h1,h2{font-family:Oswald,sans-serif;margin:0}h2{font-size:19px;margin-top:8px}header{display:flex;gap:12px;align-items:center}header img{width:56px;border-radius:50%}
 .s{height:6px;background:repeating-linear-gradient(135deg,#d7263d 0 12px,#fff 12px 24px,#1d4ed8 24px 36px,#fff 36px 48px)}
@@ -56,6 +56,12 @@ if(D.f){const f=Math.round((D.f.contado-esp)*100)/100;h+=row(f<0?'Falta no caixa
 h+='<h2>Despesa ou vale</h2>'+inp('dn','Descrição')+inp('dv','Valor','number')+pag()+btn('despesa()','Lançar despesa')+D.d.map(d=>row(x(d.descricao),R(d.valor))).join('')}
 if(tab=='Ajustes'){h+='<h2>Equipe</h2>'+D.p.filter(p=>p.papel!='dono').map(p=>`<div class="r"><span>${x(p.nome)}</span><button onclick="muda('perfis','${p.id}',{ativo:${!p.ativo}})">${p.ativo?'Bloquear':'Liberar'}</button></div>`).join('')+`<label>Comissão (%)<input type="number" value="${D.c.comissao}" onchange="muda('config',true,{comissao:+this.value})"></label><h2>Preços e estoque</h2>`+D.itens.filter(i=>i.ativo).map(i=>`<div class="r" style="flex-wrap:wrap"><span>${x(i.nome)}</span><div style="display:flex;gap:8px"><label><small>Valor (R$)</small><input type="number" value="${i.preco}" onchange="muda('itens',${i.id},{preco:+this.value})"></label>${i.tipo=='produto'?`<label><small>Estoque (un.)</small><input type="number" value="${i.estoque}" onchange="muda('itens',${i.id},{estoque:+this.value})"></label>`:''}</div><button onclick="remover(${i.id})">Remover</button></div>`).join('')+'<h2>Adicionar novo</h2>'+inp('nn','Nome (ex.: Luzes)')+'<label>Tipo<select id="nt" onchange="$(\'ne\').parentNode.hidden=this.value!=\'produto\'"><option value="servico">Serviço (dá comissão)</option><option value="produto">Produto (tem estoque)</option></select></label>'+inp('nv','Valor (R$)','number')+inp('ne','Estoque (un.)','number',0).replace('<label>','<label hidden>')+btn('adicionar()','Adicionar')}
 h+=btn('sair()','Sair','')}
-$('m').innerHTML=h}
+$('m').innerHTML=h+(instalado()?'':btn('instalar()','📲 Instalar app',''))}
+let convite=null;
+const instalado=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();convite=e});
+addEventListener('appinstalled',()=>{convite=null;msg='App instalado!';draw()});
+async function instalar(){if(convite){convite.prompt();await convite.userChoice;convite=null;return}
+alert(/iphone|ipad|ipod/i.test(navigator.userAgent)?'No iPhone: abra no Safari, toque em Compartilhar (quadrado com seta) e depois em "Adicionar à Tela de Início".':'No Android: abra no Chrome, toque nos 3 pontinhos e depois em "Instalar app" ou "Adicionar à tela inicial".')}
 draw();carrega();
 </script></body></html>
