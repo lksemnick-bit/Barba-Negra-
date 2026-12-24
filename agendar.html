@@ -1,0 +1,19 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Agendar na Barba Negra</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#0e0e10;color:#fff;font:16px system-ui,sans-serif;color-scheme:dark}main{max-width:430px;margin:auto;padding:24px 20px;display:grid;gap:10px}img{width:110px;border-radius:50%;margin:auto}h1,h2{text-align:center;margin:0;font-size:22px}h2{font-size:17px;text-align:left;margin-top:8px}button,input{min-height:50px;border-radius:12px;border:1px solid #55555c;background:#1c1c1f;color:#fff;font:600 16px system-ui;padding:0 12px;width:100%}.p{background:#fff;color:#000}.g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.s{height:6px;background:repeating-linear-gradient(135deg,#d7263d 0 12px,#fff 12px 24px,#1d4ed8 24px 36px,#fff 36px 48px)}</style></head><body><main><img src="icon-192.png" alt="Logo Barba Negra"><h1>Marque seu horário</h1><div class="s"></div><div id="m" style="display:grid;gap:10px">Carregando…</div></main>
+<script>
+const U='https://keawrjydtbjxlcrukzlz.supabase.co/rest/v1/rpc/',K='sb_publishable_zyLNRhLmH6PsJv6bL_PY0g_oe5_MJ_5';
+let O,serv,barb,dia,hora,livres=null,msg='',feito='',nome='',zap='';
+const x=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),R=n=>(+n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+async function rpc(f,b={}){const r=await fetch(U+f,{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify(b)}),t=await r.text(),j=t?JSON.parse(t):null;if(!r.ok)throw Error(j.message||'Não deu certo. Tente de novo.');return j}
+const dias=Array.from({length:14},(_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return d});
+const b=(f,t,on)=>`<button class="${on?'p':''}" onclick="${f}">${t}</button>`;
+async function horas(){hora=null;livres=null;draw();if(!barb||!dia)return;const k=barb+dia;try{const l=await rpc('horarios_livres',{p_barbeiro:barb,p_dia:dia});if(k==barb+dia)livres=l}catch(e){msg=e.message}draw()}
+async function marcar(el){el.disabled=true;try{await rpc('marcar',{p_barbeiro:barb,p_item:serv,p_dia:dia,p_hora:hora,p_nome:nome,p_whatsapp:zap});feito=`${dia.split('-').reverse().join('/')} às ${hora} com ${O.barbeiros.find(p=>p.id==barb).nome}`;msg='';draw()}catch(e){msg=e.message;await horas()}}
+function draw(){const m=document.getElementById('m');
+if(feito){m.innerHTML=`<h1>✅ Horário marcado!</h1><h1>${x(feito)}</h1><h2 style="text-align:center">Tire um print. Para desmarcar, avise a barbearia.</h2>`;return}
+let h='<h2>Serviço</h2>'+O.servicos.map(s=>b(`serv=${s.id};draw()`,x(s.nome)+' · '+R(s.preco),serv==s.id)).join('')+'<h2>Barbeiro</h2>'+O.barbeiros.map(p=>b(`barb='${p.id}';horas()`,x(p.nome),barb==p.id)).join('')+'<h2>Dia</h2><div class="g">'+dias.map(d=>{const v=d.toLocaleDateString('sv');return b(`dia='${v}';horas()`,d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit'}),dia==v)}).join('')+'</div>';
+if(barb&&dia)h+='<h2>Horário</h2>'+(livres===null?'Carregando…':livres.length?'<div class="g">'+livres.map(t=>b(`hora='${t}';draw()`,t,hora==t)).join('')+'</div>':'Nenhum horário livre nesse dia.');
+if(serv&&hora)h+=`<h2>Seus dados</h2><input aria-label="Seu nome" placeholder="Seu nome" value="${x(nome)}" oninput="nome=this.value"><input aria-label="WhatsApp com DDD" placeholder="WhatsApp com DDD" type="tel" value="${x(zap)}" oninput="zap=this.value">`+b('marcar(this)','Marcar horário',1);
+m.innerHTML=h+(msg?`<h2 role="alert" style="color:#ff9a9a">${x(msg)}</h2>`:'')}
+rpc('agenda_opcoes').then(o=>{O=o;draw()}).catch(e=>document.getElementById('m').textContent=e.message);
+</script></body></html>
